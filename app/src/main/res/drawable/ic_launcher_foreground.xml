@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome retro-cybernetic clock dial icon: corner L-brackets + minimal crosshairs -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path
+        android:pathData="M28,36 L28,28 L36,28 M72,28 L80,28 L80,36 M80,72 L80,80 L72,80 M36,80 L28,80 L28,72"
+        android:strokeColor="#66FFFFFF"
+        android:strokeWidth="2.0"
+        android:strokeLineCap="square" />
+
+    <path
+        android:pathData="M54,32 A22,22 0 1,1 53.99,32"
+        android:strokeColor="#E4E7EC"
+        android:strokeWidth="1.8" />
+
+    <!-- Clock hands -->
+    <path
+        android:pathData="M54,54 L54,40 M54,54 L65,58"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="square" />
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,54m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0" />
+</vector>

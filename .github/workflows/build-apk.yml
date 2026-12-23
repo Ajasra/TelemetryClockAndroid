@@ -1,0 +1,92 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, 'feat/**' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Prepare release signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PW: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="/tmp/telemetryclock-release.jks"
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PW" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PW" ]; then
+            echo "Using permanent release keystore from GitHub Secrets."
+            echo "$KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "RELEASE_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "RELEASE_KEYSTORE_PASSWORD=$KEYSTORE_PW" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PW" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Permanent signing secrets not set; generating temporary keystore for this build."
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -alias telemetryclock \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass telemetry123 \
+              -keypass telemetry123 \
+              -dname "CN=TelemetryClock, OU=Personal, O=Ajasra, C=US"
+            echo "RELEASE_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "RELEASE_KEYSTORE_PASSWORD=telemetry123" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_ALIAS=telemetryclock" >> "$GITHUB_ENV"
+            echo "RELEASE_KEY_PASSWORD=telemetry123" >> "$GITHUB_ENV"
+          fi
+
+      - name: Run unit tests and assemble signed release APK
+        run: gradle testDebugUnitTest assembleRelease --stacktrace
+
+      - name: Prepare TelemetryClock.apk
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk TelemetryClock.apk
+          ls -lh TelemetryClock.apk
+
+      - name: Upload release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: telemetryclock-release-apk
+          path: TelemetryClock.apk
+          if-no-files-found: error
+
+      - name: Publish direct APK download to GitHub Release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: TelemetryClock Latest Build
+          body: |
+            Direct signed release APK build from `${{ github.sha }}` (`${{ github.ref_name }}`).
+            - Package ID: `com.ajasra.telemetryclock`
+            - `minSdk`: 28 (Android 9.0+) / `targetSdk`: 34
+            - Weather: Open-Meteo (free, no API key, works globally without VPN)
+          files: TelemetryClock.apk
+          prerelease: false
+          make_latest: "true"
