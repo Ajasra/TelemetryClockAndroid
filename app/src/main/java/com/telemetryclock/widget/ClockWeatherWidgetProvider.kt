@@ -77,7 +77,7 @@ class ClockWeatherWidgetProvider : AppWidgetProvider() {
             var weather = prefs.loadCachedWeather()
             if (fetchFresh || weather == null) {
                 val client = OpenMeteoClient(context)
-                val (lat, lon, city) = WeatherSyncWorker.resolveTargetLocation(settings, client)
+                val (lat, lon, city) = WeatherSyncWorker.resolveTargetLocation(settings, client, prefs)
                 client.fetchWeather(lat, lon, city).onSuccess { fresh ->
                     prefs.saveCachedWeather(fresh)
                     weather = fresh

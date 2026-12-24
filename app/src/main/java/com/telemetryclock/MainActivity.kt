@@ -90,7 +90,7 @@ private fun TelemetryClockRoot() {
         scope.launch {
             isLoading = true
             errorText = null
-            val (lat, lon, city) = WeatherSyncWorker.resolveTargetLocation(settings, client)
+            val (lat, lon, city) = WeatherSyncWorker.resolveTargetLocation(settings, client, prefs)
             client.fetchWeather(lat, lon, city).fold(
                 onSuccess = { fresh ->
                     prefs.saveCachedWeather(fresh)

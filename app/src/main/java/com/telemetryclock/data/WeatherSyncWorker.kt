@@ -19,7 +19,7 @@ class WeatherSyncWorker(
         val client = OpenMeteoClient(applicationContext)
         val settings = prefs.loadSettings()
 
-        val (lat, lon, city) = resolveTargetLocation(settings, client)
+        val (lat, lon, city) = resolveTargetLocation(settings, client, prefs)
         val result = client.fetchWeather(lat, lon, city)
         return result.fold(
             onSuccess = { snapshot ->
@@ -38,13 +38,29 @@ class WeatherSyncWorker(
 
         suspend fun resolveTargetLocation(
             settings: ClockSettings,
-            client: OpenMeteoClient
+            client: OpenMeteoClient,
+            prefs: ClockPreferences
         ): Triple<Double, Double, String> {
             if (settings.useAutoLocation) {
+                val lastAuto = prefs.loadLastAutoLocation()
+                val cachedCity = prefs.loadCachedWeather()?.cityName
+                val fallbackName = lastAuto?.third ?: cachedCity ?: settings.manualCityName
+
                 val coords = client.getCoarseLocation()
                 if (coords != null) {
-                    val city = client.reverseGeocodeCity(coords.first, coords.second, settings.manualCityName)
+                    val city = client.reverseGeocodeCity(coords.first, coords.second, fallbackName)
+                    prefs.saveLastAutoLocation(coords.first, coords.second, city)
                     return Triple(coords.first, coords.second, city)
+                }
+
+                // Background/widget fallback: keep last detected auto location (e.g. Shanghai)
+                // instead of silently reverting to the default Edmonton coordinates.
+                if (lastAuto != null) {
+                    return lastAuto
+                }
+                val cached = prefs.loadCachedWeather()
+                if (cached != null) {
+                    return Triple(cached.latitude, cached.longitude, cached.cityName)
                 }
             }
             return Triple(settings.manualLat, settings.manualLon, settings.manualCityName)

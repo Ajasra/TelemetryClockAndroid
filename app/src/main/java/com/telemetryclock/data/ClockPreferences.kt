@@ -50,6 +50,21 @@ class ClockPreferences(context: Context) {
         prefs.edit().putString(KEY_WEATHER_CACHE, snapshot.toJson()).apply()
     }
 
+    fun saveLastAutoLocation(lat: Double, lon: Double, cityName: String) {
+        prefs.edit()
+            .putString(KEY_LAST_AUTO_LAT, lat.toString())
+            .putString(KEY_LAST_AUTO_LON, lon.toString())
+            .putString(KEY_LAST_AUTO_CITY, cityName)
+            .apply()
+    }
+
+    fun loadLastAutoLocation(): Triple<Double, Double, String>? {
+        val lat = prefs.getString(KEY_LAST_AUTO_LAT, null)?.toDoubleOrNull() ?: return null
+        val lon = prefs.getString(KEY_LAST_AUTO_LON, null)?.toDoubleOrNull() ?: return null
+        val city = prefs.getString(KEY_LAST_AUTO_CITY, null)?.takeIf { it.isNotBlank() } ?: return null
+        return Triple(lat, lon, city)
+    }
+
     companion object {
         private const val PREFS_NAME = "telemetry_clock_prefs"
         private const val KEY_AUTO_LOCATION = "use_auto_location"
@@ -60,5 +75,8 @@ class ClockPreferences(context: Context) {
         private const val KEY_SECOND_TZ = "second_clock_tz"
         private const val KEY_USE_F = "use_fahrenheit"
         private const val KEY_WEATHER_CACHE = "weather_cache_json"
+        private const val KEY_LAST_AUTO_LAT = "last_auto_lat"
+        private const val KEY_LAST_AUTO_LON = "last_auto_lon"
+        private const val KEY_LAST_AUTO_CITY = "last_auto_city"
     }
 }
