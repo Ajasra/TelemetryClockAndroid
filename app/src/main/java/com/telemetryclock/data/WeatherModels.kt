@@ -144,6 +144,21 @@ object WmoWeatherCode {
         else -> "UNKNOWN"
     }
 
+    fun shortLabel(code: Int): String = when (code) {
+        0 -> "CLEAR"
+        1 -> "FAIR"
+        2 -> "P.CLOUD"
+        3 -> "CLOUD"
+        45, 48 -> "FOG"
+        51, 53, 55, 56, 57 -> "DRIZZLE"
+        61, 63, 65, 66, 67 -> "RAIN"
+        71, 73, 75, 77 -> "SNOW"
+        80, 81, 82 -> "SHOWER"
+        85, 86 -> "SNOW"
+        95, 96, 99 -> "STORM"
+        else -> "--"
+    }
+
     fun shortGlyph(code: Int): String = when (code) {
         0, 1 -> "○"
         2, 3 -> "≈"

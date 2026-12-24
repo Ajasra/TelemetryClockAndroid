@@ -154,13 +154,16 @@ fun WeatherScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "${WmoWeatherCode.shortGlyph(snapshot.weatherCode)} ${WmoWeatherCode.label(snapshot.weatherCode)}",
-                        color = ClockColors.InkBright,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        WeatherIcon(weatherCode = snapshot.weatherCode, size = 22.dp, tint = ClockColors.InkPrimary)
+                        Text(
+                            text = WmoWeatherCode.label(snapshot.weatherCode),
+                            color = ClockColors.InkBright,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                     Text(
                         text = "FEELS ${WmoWeatherCode.formatTemp(snapshot.feelsLikeC, settings.useFahrenheit)}",
                         color = ClockColors.InkHairline,
@@ -382,7 +385,7 @@ private fun DailyRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 11.dp),
+            .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -391,15 +394,29 @@ private fun DailyRow(
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(end = 10.dp)
+            modifier = Modifier.padding(end = 8.dp)
         )
-        Text(
-            text = "${WmoWeatherCode.shortGlyph(day.weatherCode)} ${day.precipProb}%",
-            color = ClockColors.InkHairline,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 9.sp,
-            modifier = Modifier.padding(end = 10.dp)
+        WeatherIcon(
+            weatherCode = day.weatherCode,
+            size = 20.dp,
+            tint = ClockColors.InkBright,
+            modifier = Modifier.padding(end = 8.dp)
         )
+        Column(modifier = Modifier.padding(end = 8.dp)) {
+            Text(
+                text = WmoWeatherCode.shortLabel(day.weatherCode),
+                color = ClockColors.InkSecondary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "${day.precipProb}%",
+                color = ClockColors.InkHairline,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp
+            )
+        }
         Text(
             text = WmoWeatherCode.formatTemp(day.tempMinC, useFahrenheit),
             color = ClockColors.InkSecondary,
