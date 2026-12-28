@@ -32,15 +32,22 @@ import androidx.compose.ui.unit.sp
 import com.telemetryclock.data.CityOption
 import com.telemetryclock.data.ClockSettings
 
+private data class TimezonePreset(
+    val label: String,
+    val timezoneId: String,
+    val lat: Double,
+    val lon: Double
+)
+
 private val TIMEZONE_PRESETS = listOf(
-    "EDMONTON" to "America/Edmonton",
-    "TORONTO" to "America/Toronto",
-    "VANCOUVER" to "America/Vancouver",
-    "LONDON" to "Europe/London",
-    "MOSCOW" to "Europe/Moscow",
-    "SHANGHAI" to "Asia/Shanghai",
-    "TOKYO" to "Asia/Tokyo",
-    "UTC" to "UTC"
+    TimezonePreset("EDMONTON", "America/Edmonton", 53.5461, -113.4938),
+    TimezonePreset("TORONTO", "America/Toronto", 43.6532, -79.3832),
+    TimezonePreset("VANCOUVER", "America/Vancouver", 49.2827, -123.1207),
+    TimezonePreset("LONDON", "Europe/London", 51.5072, -0.1276),
+    TimezonePreset("MOSCOW", "Europe/Moscow", 55.7558, 37.6173),
+    TimezonePreset("SHANGHAI", "Asia/Shanghai", 31.2304, 121.4737),
+    TimezonePreset("TOKYO", "Asia/Tokyo", 35.6762, 139.6503),
+    TimezonePreset("UTC", "UTC", 51.4779, -0.0015)
 )
 
 @Composable
@@ -53,7 +60,7 @@ fun SettingsScreen(
     onToggleUnits: () -> Unit,
     onSearchCity: (String) -> Unit,
     onSelectWeatherCity: (CityOption) -> Unit,
-    onSelectSecondClock: (label: String, tzId: String) -> Unit
+    onSelectSecondClock: (label: String, tzId: String, lat: Double?, lon: Double?) -> Unit
 ) {
     var cityQuery by remember { mutableStateOf("") }
     var secondCityQuery by remember { mutableStateOf("") }
@@ -154,16 +161,16 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                TIMEZONE_PRESETS.take(4).forEach { (label, tz) ->
-                    val active = settings.secondClockTimezoneId == tz
+                TIMEZONE_PRESETS.take(4).forEach { preset ->
+                    val active = settings.secondClockTimezoneId == preset.timezoneId
                     Text(
-                        text = label,
+                        text = preset.label,
                         color = if (active) ClockColors.InkPrimary else ClockColors.InkHairline,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 9.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier
-                            .clickable { onSelectSecondClock(label, tz) }
+                            .clickable { onSelectSecondClock(preset.label, preset.timezoneId, preset.lat, preset.lon) }
                             .padding(vertical = 6.dp)
                     )
                 }
@@ -172,16 +179,16 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                TIMEZONE_PRESETS.drop(4).forEach { (label, tz) ->
-                    val active = settings.secondClockTimezoneId == tz
+                TIMEZONE_PRESETS.drop(4).forEach { preset ->
+                    val active = settings.secondClockTimezoneId == preset.timezoneId
                     Text(
-                        text = label,
+                        text = preset.label,
                         color = if (active) ClockColors.InkPrimary else ClockColors.InkHairline,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 9.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier
-                            .clickable { onSelectSecondClock(label, tz) }
+                            .clickable { onSelectSecondClock(preset.label, preset.timezoneId, preset.lat, preset.lon) }
                             .padding(vertical = 6.dp)
                     )
                 }
@@ -196,7 +203,7 @@ fun SettingsScreen(
                     val tz = secondCityQuery.trim()
                     if (tz.isNotEmpty()) {
                         val label = tz.substringAfterLast('/').replace('_', ' ').uppercase()
-                        onSelectSecondClock(label, tz)
+                        onSelectSecondClock(label, tz, null, null)
                         secondCityQuery = ""
                     }
                 }

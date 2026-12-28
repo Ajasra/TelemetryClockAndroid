@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
@@ -388,14 +389,24 @@ private fun DailyRow(
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = day.dayShort,
-            color = ClockColors.InkPrimary,
-            fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(end = 8.dp)
-        )
+        val dateShort = if (day.dateIso.length >= 10) day.dateIso.substring(5, 10) else day.dateIso
+        Column(modifier = Modifier.width(44.dp).padding(end = 8.dp)) {
+            Text(
+                text = day.dayShort,
+                color = ClockColors.InkPrimary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                lineHeight = 13.sp
+            )
+            Text(
+                text = dateShort,
+                color = ClockColors.InkHairline,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 8.sp,
+                lineHeight = 10.sp
+            )
+        }
         WeatherIcon(
             weatherCode = day.weatherCode,
             size = 20.dp,

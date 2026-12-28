@@ -21,6 +21,10 @@ class WeatherSyncWorker(
 
         val (lat, lon, city) = resolveTargetLocation(settings, client, prefs)
         val result = client.fetchWeather(lat, lon, city)
+        client.fetchWeather(settings.secondCityLat, settings.secondCityLon, settings.secondClockLabel)
+            .onSuccess { secondSnapshot ->
+                prefs.saveCachedSecondWeather(secondSnapshot)
+            }
         return result.fold(
             onSuccess = { snapshot ->
                 prefs.saveCachedWeather(snapshot)

@@ -10,6 +10,8 @@ data class ClockSettings(
     val manualLon: Double = -113.4938,
     val secondClockLabel: String = "EDMONTON",
     val secondClockTimezoneId: String = "America/Edmonton",
+    val secondCityLat: Double = 53.5461,
+    val secondCityLon: Double = -113.4938,
     val useFahrenheit: Boolean = false
 )
 
@@ -25,6 +27,8 @@ class ClockPreferences(context: Context) {
             manualLon = prefs.getString(KEY_MANUAL_LON, "-113.4938")?.toDoubleOrNull() ?: -113.4938,
             secondClockLabel = prefs.getString(KEY_SECOND_LABEL, "EDMONTON") ?: "EDMONTON",
             secondClockTimezoneId = prefs.getString(KEY_SECOND_TZ, "America/Edmonton") ?: "America/Edmonton",
+            secondCityLat = prefs.getString(KEY_SECOND_LAT, "53.5461")?.toDoubleOrNull() ?: 53.5461,
+            secondCityLon = prefs.getString(KEY_SECOND_LON, "-113.4938")?.toDoubleOrNull() ?: -113.4938,
             useFahrenheit = prefs.getBoolean(KEY_USE_F, false)
         )
     }
@@ -37,6 +41,8 @@ class ClockPreferences(context: Context) {
             .putString(KEY_MANUAL_LON, s.manualLon.toString())
             .putString(KEY_SECOND_LABEL, s.secondClockLabel)
             .putString(KEY_SECOND_TZ, s.secondClockTimezoneId)
+            .putString(KEY_SECOND_LAT, s.secondCityLat.toString())
+            .putString(KEY_SECOND_LON, s.secondCityLon.toString())
             .putBoolean(KEY_USE_F, s.useFahrenheit)
             .apply()
     }
@@ -48,6 +54,15 @@ class ClockPreferences(context: Context) {
 
     fun saveCachedWeather(snapshot: WeatherSnapshot) {
         prefs.edit().putString(KEY_WEATHER_CACHE, snapshot.toJson()).apply()
+    }
+
+    fun loadCachedSecondWeather(): WeatherSnapshot? {
+        val raw = prefs.getString(KEY_SECOND_WEATHER_CACHE, null) ?: return null
+        return WeatherSnapshot.fromJson(raw)
+    }
+
+    fun saveCachedSecondWeather(snapshot: WeatherSnapshot) {
+        prefs.edit().putString(KEY_SECOND_WEATHER_CACHE, snapshot.toJson()).apply()
     }
 
     fun saveLastAutoLocation(lat: Double, lon: Double, cityName: String) {
@@ -73,8 +88,11 @@ class ClockPreferences(context: Context) {
         private const val KEY_MANUAL_LON = "manual_lon"
         private const val KEY_SECOND_LABEL = "second_clock_label"
         private const val KEY_SECOND_TZ = "second_clock_tz"
+        private const val KEY_SECOND_LAT = "second_city_lat"
+        private const val KEY_SECOND_LON = "second_city_lon"
         private const val KEY_USE_F = "use_fahrenheit"
         private const val KEY_WEATHER_CACHE = "weather_cache_json"
+        private const val KEY_SECOND_WEATHER_CACHE = "second_weather_cache_json"
         private const val KEY_LAST_AUTO_LAT = "last_auto_lat"
         private const val KEY_LAST_AUTO_LON = "last_auto_lon"
         private const val KEY_LAST_AUTO_CITY = "last_auto_city"

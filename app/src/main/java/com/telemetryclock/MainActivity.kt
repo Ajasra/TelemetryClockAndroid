@@ -95,12 +95,16 @@ private fun TelemetryClockRoot() {
                 onSuccess = { fresh ->
                     prefs.saveCachedWeather(fresh)
                     snapshot = fresh
-                    ClockWeatherWidgetProvider.updateAll(context)
                 },
                 onFailure = { err ->
                     errorText = err.message ?: "WEATHER FETCH FAILED"
                 }
             )
+            client.fetchWeather(settings.secondCityLat, settings.secondCityLon, settings.secondClockLabel)
+                .onSuccess { freshSecond ->
+                    prefs.saveCachedSecondWeather(freshSecond)
+                }
+            ClockWeatherWidgetProvider.updateAll(context)
             isLoading = false
         }
     }
@@ -175,13 +179,26 @@ private fun TelemetryClockRoot() {
                         searchResults = emptyList()
                         refreshWeather()
                     },
-                    onSelectSecondClock = { label, tzId ->
-                        settings = settings.copy(
-                            secondClockLabel = label,
-                            secondClockTimezoneId = tzId
-                        )
-                        prefs.saveSettings(settings)
-                        ClockWeatherWidgetProvider.updateAll(context)
+                    onSelectSecondClock = { label, tzId, lat, lon ->
+                        scope.launch {
+                            val resolved = if (lat != null && lon != null) {
+                                lat to lon
+                            } else {
+                                val hit = client.searchCities(label).firstOrNull()
+                                if (hit != null) hit.latitude to hit.longitude
+                                else settings.secondCityLat to settings.secondCityLon
+                            }
+                            settings = settings.copy(
+                                secondClockLabel = label,
+                                secondClockTimezoneId = tzId,
+                                secondCityLat = resolved.first,
+                                secondCityLon = resolved.second
+                            )
+                            prefs.saveSettings(settings)
+                            client.fetchWeather(resolved.first, resolved.second, label)
+                                .onSuccess { prefs.saveCachedSecondWeather(it) }
+                            ClockWeatherWidgetProvider.updateAll(context)
+                        }
                     }
                 )
             }
